@@ -1,0 +1,29 @@
+name: Build PS3 PKG (PSL1GHT)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-pkg:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/altps3/ps3dev:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile with PSL1GHT
+        run: |
+          export PS3DEV=${PS3DEV:-/usr/local/ps3dev}
+          RULES=$(find $PS3DEV -name ppu_rules 2>/dev/null | head -1)
+          echo "ppu_rules: $RULES"
+          export PSL1GHT=$(dirname "$RULES")
+          export PATH=$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin:$PSL1GHT/host/bin
+          make clean || true
+          make pkg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ahmed_Louay_PS3_PKG
+          path: "*.pkg"
